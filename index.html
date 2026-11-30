@@ -1,0 +1,558 @@
+<!doctype html><html lang="ru"><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Первые 24 часа</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: пульт управления инцидентом. Шапка, вкладки, затем сценарий, вопросы и итоговый план с кольцом «24 часа» */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#0E1A2B; --muted:#53607A; --line:#D3DAE6;
+  --accent:#D4431B; --accent-ink:#FFFFFF; --accent-soft:#FBE6DF;
+  --ok:#1B7A4B; --ok-soft:#DDF1E6; --warn:#8F5B00; --warn-soft:#FBEBC8; --bad:#B3261E; --bad-soft:#FADCD9;
+  --focus:#1F5FD1;
+  --font-display:'Rubik','Segoe UI',Arial,sans-serif;
+  --font-body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1322; --surface:#131E33; --ink:#E8EDF6; --muted:#9BA8C0; --line:#263550;
+    --accent:#FF7F55; --accent-ink:#0B1322; --accent-soft:#3A2119;
+    --ok:#5FD39A; --ok-soft:#12301F; --warn:#F0BE5A; --warn-soft:#3A2C0F; --bad:#FF8A80; --bad-soft:#3B1715;
+    --focus:#7FB0FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1322; --surface:#131E33; --ink:#E8EDF6; --muted:#9BA8C0; --line:#263550;
+  --accent:#FF7F55; --accent-ink:#0B1322; --accent-soft:#3A2119;
+  --ok:#5FD39A; --ok-soft:#12301F; --warn:#F0BE5A; --warn-soft:#3A2C0F; --bad:#FF8A80; --bad-soft:#3B1715;
+  --focus:#7FB0FF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:600}
+h2{font-size:22px;font-weight:600}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.head .sub{max-width:56ch;margin-top:8px;color:var(--muted)}
+.badge{font:500 13px/1 var(--font-mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--muted)}
+.tabs{display:flex;gap:4px;margin:24px 0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:500 16px var(--font-body);padding:10px 14px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:28px}
+.sec-title{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:12px}
+.sec-title .hint{color:var(--muted);font-size:14px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.scen label{display:block;cursor:pointer;min-width:0}
+.scen input{position:absolute;opacity:0;pointer-events:none}
+.scen .card{display:block;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.scen .card b{display:block;font:600 17px var(--font-display);margin-bottom:4px}
+.scen .card span{color:var(--muted);font-size:14px}
+.scen input:checked + .card{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.scen input:focus-visible + .card{outline:3px solid var(--focus);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 20px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:14px;font-weight:500}
+select,input[type=datetime-local]{font:16px var(--font-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-width:0}
+.btn{appearance:none;font:600 15px var(--font-body);border-radius:6px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.summary{display:grid;grid-template-columns:auto 1fr;gap:20px 28px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{display:block}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono)}
+.ring .c b{font-size:26px;font-weight:500;line-height:1}
+.ring .c span{font-size:12px;color:var(--muted);margin-top:4px}
+.dl{display:grid;gap:10px;min-width:0}
+.dl .it{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dl .it:last-child{border-bottom:0;padding-bottom:0}
+.dl .lab{font-weight:500}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 13px/1 var(--font-mono);padding:6px 8px;border-radius:5px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.progress{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.phase{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.phase + .phase{margin-top:12px}
+.phase h3{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+.phase h3 small{font:500 13px var(--font-mono);color:var(--muted)}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.step.done .t{color:var(--muted);text-decoration:line-through}
+.role{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font:600 13px var(--font-body);color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details + details{margin-top:10px}
+summary{cursor:pointer;padding:12px 16px;font-weight:600}
+.draft{padding:0 16px 16px;display:grid;gap:10px}
+textarea{width:100%;min-height:230px;font:14px/1.5 var(--font-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical}
+.note{padding:12px 16px;border-radius:8px;background:var(--warn-soft);color:var(--ink);font-size:14px;border:1px solid var(--line)}
+.log{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.log li{display:flex;gap:12px;font-size:14px}
+.log time{font-family:var(--font-mono);color:var(--muted);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.kpi b{display:block;font:500 34px/1.1 var(--font-mono)}
+.kpi span{color:var(--muted);font-size:14px}
+.bar{width:90px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.prose{max-width:68ch;display:grid;gap:12px}
+.how{margin:0;padding-left:22px;display:grid;gap:8px;max-width:68ch}
+.prose ul{margin:0;padding-left:20px;display:grid;gap:6px}
+@media (max-width:560px){
+  .summary{grid-template-columns:1fr;justify-items:start}
+  .step{grid-template-columns:auto 1fr}
+  .step .role{grid-column:2;justify-self:start}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>Первые 24 часа</h1>
+      <p class="sub">Помощник для малой компании после кибер-инцидента: что делать, кого уведомить и в какие сроки.</p>
+    </div>
+    <span class="badge">Демо · только синтетические данные · локально</span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Разделы">
+    <button class="tab" role="tab" id="tab-assistant" data-tab="assistant" aria-selected="true">Помощник</button>
+    <button class="tab" role="tab" id="tab-selftest" data-tab="selftest" aria-selected="false">Самопроверка</button>
+    <button class="tab" role="tab" id="tab-about" data-tab="about" aria-selected="false">О проекте</button>
+  </nav>
+
+  <main>
+  <section id="panel-assistant" class="stack" role="tabpanel" aria-labelledby="tab-assistant">
+    <div>
+      <div class="sec-title"><h2>1. Что случилось</h2><span class="hint">Пример заполнен: ООО «Ромашка-Тест», тестовые данные.</span></div>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="muted" style="font-size:0;position:absolute">Сценарий</legend>
+        <div class="scen" id="scenarios"></div>
+      </fieldset>
+    </div>
+    <div>
+      <div class="sec-title"><h2>2. Ответьте на несколько вопросов</h2><span class="hint">План пересчитывается после каждого ответа; изменение ответов сбрасывает отметки и журнал.</span></div>
+      <div class="form" id="form"></div>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <section id="panel-selftest" class="stack" role="tabpanel" aria-labelledby="tab-selftest" hidden>
+    <div class="prose">
+      <h2>Самопроверка полноты плана</h2>
+      <p class="muted">Десять синтетических сценариев прогоняются через тот же генератор. Для каждого команда заранее задала обязательные шаги (эталон по рекомендациям NCSC и ст. 21 ч. 3.1 закона № 152-ФЗ). Показано, какую долю обязательных шагов план содержит. Цель по метрике проекта: не меньше 90%.</p>
+      <div class="row"><button class="btn primary" id="runTest" type="button">Запустить проверку</button></div>
+    </div>
+    <div id="testResult"></div>
+  </section>
+
+  <section id="panel-about" class="stack" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="prose">
+      <h2>О проекте</h2>
+      <p>Команда «Протокол 24». Прототип решает одну задачу: за несколько минут превратить описание инцидента в план на 24 часа, список уведомлений с расчётом сроков и черновики сообщений.</p>
+      <h3>Почему это нужно</h3>
+      <ul>
+        <li>В британском опросе GOV.UK 2025/26 формальный план реагирования есть у 25% компаний, а 45% не имеют ни одной меры реагирования (SRC-050, глава 5).</li>
+        <li>Вымогательское ПО составляет 81,1% зафиксированных киберпреступных действий в выборке ENISA (ENISA Threat Landscape 2025, SRC-013, с. 28).</li>
+        <li>По данным Microsoft Defender Experts, действия пользователя (30%) и действительные учётные записи (20%) составили половину наблюдаемых способов первоначального доступа (Microsoft Digital Defense Report 2026, SRC-014).</li>
+      </ul>
+      <h3>Ограничения</h3>
+      <ul>
+        <li>Это не юридическая консультация. Сроки и состав сведений для Роскомнадзора (24 и 72 часа) сверены с текстом ч. 3.1 ст. 21 закона № 152-ФЗ в редакции КонсультантПлюс. Форму и порядок подачи проверяйте на сайте Роскомнадзора.</li>
+        <li>Прототип работает только на синтетических данных. Нет сетевых запросов, сервера и постоянного хранилища. Копирование в буфер — только по нажатию; не вставляйте реальные данные. Время определяется часовым поясом устройства.</li>
+        <li>Не рассчитан на субъектов критической информационной инфраструктуры: у них другой порядок.</li>
+        <li>Самопроверка сравнивает план с эталоном, который составила сама команда, поэтому это проверка полноты, а не независимая оценка.</li>
+      </ul>
+    </div>
+  </section>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SC={
+  ransom:{t:'Шифровальщик',d:'Файлы зашифрованы, на экране требование выкупа'},
+  breach:{t:'Утечка персональных данных',d:'Данные клиентов или сотрудников попали к посторонним'},
+  account:{t:'Взлом учётной записи',d:'Почта, интернет-банк, облачный сервис или соцсеть'},
+  payment:{t:'Мошеннический платёж',d:'Деньги переведены или вот-вот будут по поддельной просьбе'}
+};
+var YN3=[['yes','Да'],['no','Нет'],['unknown','Не знаю']];
+var COMMON=[
+  {id:'when',type:'datetime',label:'Когда выявили инцидент'},
+  {id:'pd',label:'Установлена ли неправомерная или случайная передача / доступ к ПДн, повлекшие нарушение прав субъектов?',opts:YN3},
+  {id:'it',label:'Есть ли ИТ-подрядчик или ответственный сотрудник',opts:[['yes','Да'],['no','Нет']]},
+  {id:'ins',label:'Есть ли киберстрахование',opts:YN3}
+];
+var SPEC={
+  ransom:[
+    {id:'note',label:'Получено ли требование выкупа',opts:[['yes','Да'],['no','Нет']]},
+    {id:'spread',label:'Сколько компьютеров затронуто',opts:[['one','Один'],['several','Несколько'],['many','Много или не знаю']]},
+    {id:'backups',label:'Есть ли резервные копии, отключённые от сети',opts:YN3},
+    {id:'ops',label:'Работа компании остановлена',opts:[['full','Полностью'],['part','Частично'],['no','Нет']]}
+  ],
+  breach:[
+    {id:'vol',label:'Сколько людей затронуто',opts:[['lt100','Меньше 100'],['mid','От 100 до 1000'],['gt1000','Больше 1000'],['unknown','Не знаю']]},
+    {id:'kind',label:'Какие данные',opts:[['contacts','Контакты (имя, телефон, почта)'],['docs','Документы (паспорт, СНИЛС)'],['pay','Платёжные данные'],['special','Специальные категории (здоровье и т. п.)']]},
+    {id:'public',label:'Данные уже в открытом доступе',opts:YN3}
+  ],
+  account:[
+    {id:'which',label:'Какая учётная запись',opts:[['email','Рабочая почта'],['bank','Интернет-банк'],['cloud','Облачный сервис или CRM'],['social','Соцсеть компании']]},
+    {id:'mfa',label:'Была ли включена двухфакторная аутентификация',opts:YN3}
+  ],
+  payment:[
+    {id:'sent',label:'Деньги уже переведены',opts:[['yes','Да'],['no','Нет, платёж ещё не проведён']]},
+    {id:'how',label:'Как пришла просьба',opts:[['email','Письмо'],['call','Звонок'],['chat','Мессенджер']]}
+  ]
+};
+var DEFAULTS={
+  ransom:{pd:'no',it:'yes',ins:'no',note:'yes',spread:'several',backups:'yes',ops:'part'},
+  breach:{pd:'yes',it:'yes',ins:'no',vol:'gt1000',kind:'contacts',public:'no'},
+  account:{pd:'unknown',it:'yes',ins:'no',which:'email',mfa:'no'},
+  payment:{pd:'no',it:'yes',ins:'no',sent:'yes',how:'email'}
+};
+var PHASES=[
+  ['Первый час: остановить','0–1 ч'],
+  ['Первые часы: зафиксировать и оценить','1–4 ч'],
+  ['До 12 часов: уведомить и восстановить','4–12 ч'],
+  ['До 24 часов: разобрать и закрепить','12–24 ч'],
+  ['Позже: срок до 72 часов','до 72 ч']
+];
+function lab(q,v){var o=(q.opts||[]).filter(function(x){return x[0]===v})[0];return o?o[1]:''}
+function qlab(sc,id,v){var all=COMMON.concat(SPEC[sc]);for(var i=0;i<all.length;i++){if(all[i].id===id)return lab(all[i],v)}return ''}
+function pad(n){return n<10?'0'+n:''+n}
+function localISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function fmt(d){return d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function fmtFull(d){return d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- генератор плана ---------- */
+function capIf(pre,t){return pre?pre+t:t.charAt(0).toUpperCase()+t.slice(1)}
+function buildPlan(a){
+  var S=[],sc=a.sc;
+  function add(p,tag,role,text){S.push({id:tag,tag:tag,p:p,role:role,text:text})}
+  var pdFlag=(a.pd==='yes'||a.pd==='unknown');
+  var pdPre=a.pd==='unknown'?'Срочно выясните, установлен ли факт передачи или доступа к ПДн с нарушением прав субъектов. Если да: ':'';
+  add(0,'coord','Руководитель','Назначьте одного координатора инцидента и записывайте все действия со временем в журнал ниже.');
+  if(a.it==='yes') add(0,'notify_it','Координатор','Сообщите ИТ-подрядчику или ответственному сотруднику и договоритесь об одном канале связи.');
+  else add(0,'notify_it','Руководитель','Найдите внешнюю помощь: ИТ-подрядчика или компанию по реагированию на инциденты. Самостоятельно системы не «чините».');
+  add(1,'evidence','ИТ','Сохраните доказательства: скриншоты, письма, записку с требованием, журналы. Ничего не удаляйте и не переустанавливайте системы до разбора.');
+  add(1,'chronology','Координатор','Запишите хронологию: что и когда заметили, кто сообщил, какие действия уже предприняты.');
+  var staff={
+    ransom:'Предупредите сотрудников: не включать заражённые компьютеры, не открывать подозрительные файлы, не обсуждать инцидент в открытых чатах, обо всём сообщать координатору.',
+    breach:'Предупредите сотрудников: не пересылать затронутые данные, не обсуждать инцидент вне компании, обращения людей направлять координатору.',
+    account:'Предупредите сотрудников: не переходить по ссылкам из подозрительных писем и сообщений, о странной активности сообщать координатору.',
+    payment:'Предупредите бухгалтерию и менеджеров: до особого распоряжения платёжные просьбы и смену реквизитов подтверждать вторым каналом.'
+  };
+  add(2,'staff','Руководитель',staff[sc]);
+  if(a.ins==='yes') add(2,'insurer','Руководитель','Уведомите страховую компанию: срок указан в договоре страхования, часто он короткий.');
+  else if(a.ins==='unknown') add(1,'insurer','Бухгалтерия','Проверьте договоры: есть ли киберстрахование. Если есть, уведомите страховую в срок по договору.');
+  if(sc==='ransom'){
+    add(0,'isolate','ИТ','Отключите заражённые компьютеры от сети (кабель, Wi-Fi). Не форматируйте диски. Если изоляция от сети невозможна, согласуйте отключение питания со специалистом: это может уничтожить данные в оперативной памяти.');
+    if(a.backups!=='no') add(0,'protect_backups','ИТ','Отключите от сети сервер и хранилище с резервными копиями, если они не затронуты.');
+    if(a.note==='yes') add(1,'no_pay','Руководитель','Не переводите выкуп: он не гарантирует восстановление. Сохраните сообщение, привлеките юриста и полицию.');
+    add(1,'scope','ИТ','Определите масштаб: какие компьютеры, сервисы и данные недоступны.');
+    add(2,'backup_check','ИТ',a.backups==='yes'?'Проверьте резервные копии: отключены ли они от сети, не заражены ли, когда сделана последняя.':(a.backups==='unknown'?'Выясните, есть ли резервные копии и где они хранятся.':'Резервных копий нет: сохраните зашифрованные файлы и спросите специалистов, можно ли их восстановить.'));
+    add(2,'passwords','ИТ','Смените пароли администраторов и ключевых учётных записей с чистого устройства.');
+    add(2,'police','Руководитель','Подайте заявление в полицию и приложите доказательства.');
+    if(a.ops==='full') add(2,'continuity','Руководитель','Включите временные способы работы: бумажные формы и заранее согласованные безопасные резервные каналы связи.');
+    if(a.backups==='yes') add(3,'restore','ИТ','Восстанавливайте системы из чистых копий по приоритету бизнеса, начиная с критичных для работы.');
+  }
+  if(sc==='breach'){
+    add(0,'stop_leak','ИТ','Остановите утечку: закройте открытый доступ, отзовите ссылки и ключи, отключите скомпрометированные учётные записи.');
+    add(1,'data_scope','Юрист','Определите, какие данные и о скольких людях затронуты и где они находятся сейчас.');
+    if(a.kind==='pay') add(1,'bank','Бухгалтерия','Сообщите банку о возможной компрометации платёжных данных.');
+    add(3,'people_notify','Юрист','Оцените, нужно ли сообщить пострадавшим людям. Особенно при утечке документов, платёжных данных и специальных категорий.');
+  }
+  if(sc==='account'){
+    add(0,'passwords','ИТ','Смените пароль взломанной учётной записи с чистого устройства и завершите все активные сессии.');
+    if(a.mfa==='yes') add(0,'mfa','ИТ','Двухфакторная аутентификация была включена: нападавший мог перехватить сессию (AiTM). Проверьте список устройств, завершите все сессии и перерегистрируйте свои.');
+    else add(0,'mfa','ИТ','Включите двухфакторную аутентификацию, лучше приложением или аппаратным ключом.');
+    if(a.which==='bank') add(0,'bank','Бухгалтерия','Позвоните в банк, заблокируйте доступ к интернет-банку и проверьте последние операции.');
+    if(a.which==='email'||a.which==='cloud') add(1,'mailbox_rules','ИТ','Проверьте правила пересылки, делегированный доступ и подключённые приложения: нападавшие оставляют их, чтобы сохранить доступ.');
+    if(a.which==='social') add(1,'platform_support','Координатор','Обратитесь в поддержку платформы для восстановления доступа и опубликуйте предупреждение.');
+    add(2,'review_activity','Координатор','Проверьте, что делали от имени учётной записи за последние дни: письма, операции, изменения настроек.');
+    if(a.which!=='bank') add(2,'warn_partners','Руководитель','Предупредите клиентов и партнёров, если от вашего имени могли рассылать сообщения или ссылки.');
+  }
+  if(sc==='payment'){
+    if(a.sent==='yes'){
+      add(0,'payment_recall','Бухгалтерия','Сразу позвоните в банк и попросите приостановить или отозвать платёж. Чем быстрее, тем выше шанс.');
+      add(2,'police','Руководитель','Подайте заявление в полицию, приложите реквизиты получателя и переписку.');
+    }else{
+      add(0,'hold_payment','Бухгалтерия','Не проводите платёж. Не отвечайте на письмо или звонок с просьбой.');
+      add(1,'second_channel_check','Бухгалтерия','Свяжитесь с настоящим контрагентом по заранее известному номеру и уточните, отправлял ли он эту просьбу.');
+    }
+    if(a.how==='email') add(1,'mailbox_check','ИТ','Проверьте, не взломан ли почтовый ящик, от имени которого пришло письмо: правила пересылки, входы, подключённые приложения.');
+    add(3,'rule_second_channel','Руководитель','Введите правило: платёжные просьбы и смену реквизитов подтверждать по второму каналу.');
+  }
+  if(pdFlag){
+    add(1,'fix_time','Координатор','Зафиксируйте время выявления инцидента: от него считаются сроки уведомления Роскомнадзора.');
+    add(1,'rkn24','Юрист',capIf(pdPre,'направьте первичное уведомление в Роскомнадзор в течение 24 часов с момента выявления через форму на Портале персональных данных Роскомнадзора (вход через Госуслуги). Сохраните номер и ключ уведомления из письма на почту. Черновик ниже.'));
+    add(4,'rkn72','Юрист',capIf(pdPre,'направьте результаты внутреннего расследования в Роскомнадзор в течение 72 часов с момента выявления через ту же форму, указав номер и ключ первичного уведомления, с данными о лицах, чьи действия привели к инциденту (если они установлены).'));
+  }
+  add(3,'review','Координатор','Проведите разбор: как это случилось, что затронуто, что не сработало.');
+  add(3,'fixes','Руководитель','Составьте список исправлений с ответственными и сроками: пароли, обновления, копии, обучение.');
+  S.sort(function(x,y){return x.p-y.p});
+  return {steps:S,pdFlag:pdFlag};
+}
+
+function notifyList(a,T){
+  var L=[],sc=a.sc;
+  var pdFlag=(a.pd==='yes'||a.pd==='unknown');
+  if(pdFlag) L.push({who:'Роскомнадзор',when:'Первичное: до '+fmt(new Date(T+24*36e5))+'. Результаты расследования: до '+fmt(new Date(T+72*36e5)),why:'Ст. 21 ч. 3.1 закона № 152-ФЗ: неправомерная или случайная передача, доступ к персональным данным, нарушившие права людей'+(a.pd==='unknown'?' (сначала выяснить)':'')});
+  if(sc==='payment'||(sc==='account'&&a.which==='bank')||(sc==='breach'&&a.kind==='pay')) L.push({who:'Банк',when:'Сразу',why:'Приостановить или отозвать платёж, заблокировать доступ'});
+  if(a.ins==='yes') L.push({who:'Страховая компания',when:'Срок по договору',why:'Иначе можно потерять выплату'});
+  if(a.ins==='unknown') L.push({who:'Страховая компания',when:'Проверить договор',why:'Выяснить, есть ли страховка и какой срок уведомления'});
+  var pol=(sc==='ransom'||(sc==='payment'&&a.sent==='yes'));
+  L.push({who:'Полиция',when:pol?'В первые часы':'По решению после оценки',why:pol?'Заявление о преступлении с доказательствами':'При признаках неправомерного доступа или мошенничества'});
+  L.push({who:'Сотрудники',when:'В первые часы',why:'Правила поведения и единый канал связи'});
+  if(sc==='breach'||(sc==='account'&&a.which!=='bank')) L.push({who:'Клиенты и партнёры',when:'После оценки масштаба',why:'Предупредить о рисках, если затронуты их данные или рассылки'});
+  return L;
+}
+
+function descOf(a){
+  if(a.sc==='ransom') return 'Заражение программой-шифровальщиком, часть данных недоступна.';
+  if(a.sc==='breach') return (a.pd==='yes'?'Выявлена утечка персональных данных':'Подозрение на утечку персональных данных')+(a.public==='yes'?', данные могли оказаться в открытом доступе':'')+'.';
+  if(a.sc==='account') return 'Неправомерный доступ к учётной записи ('+qlab('account','which',a.which).toLowerCase()+').';
+  return 'Мошеннический запрос на перевод денег.';
+}
+function draftRkn(a,T){
+  var kinds=a.sc==='breach'?qlab('breach','kind',a.kind):'[категории данных]';
+  var vol=a.sc==='breach'?qlab('breach','vol',a.vol):'[ориентировочное число людей]';
+  return (a.pd==='unknown'?'УСЛОВНЫЙ ЧЕРНОВИК — сначала подтвердите основания уведомления.\n\n':'')+'Уведомление об инциденте с персональными данными (первичное)\n\n'+
+  'Оператор: [наименование, ИНН, адрес]\n'+
+  'Дата и время выявления инцидента: '+fmtFull(new Date(T))+'\n'+
+  'Что произошло: '+descOf(a)+'\n'+
+  'Предполагаемые причины: [укажите; на момент уведомления выясняются]\n'+
+  'Категории данных: '+kinds+'\n'+
+  'Число затронутых людей: '+vol+'\n'+
+  'Предполагаемый вред правам людей: [оценка, например риск мошенничества с использованием контактных и платёжных данных]\n'+
+  'Принятые меры: [перечислите только фактически выполненные действия]\n'+
+  'Представитель оператора: [ФИО, должность, телефон, e-mail]\n\n'+
+  'Результаты внутреннего расследования и сведения о лицах, чьи действия привели к инциденту (при наличии), будут направлены в течение 72 часов с момента выявления инцидента.\n\n'+
+  '(Сверьте состав сведений и форму подачи с актуальными требованиями Роскомнадзора.)';
+}
+function draftBank(a,T){
+  var t='Срочно: подозрение на мошенничество\n\nОрганизация: [наименование, ИНН], счёт [номер счёта]\nВремя выявления: '+fmtFull(new Date(T))+'\n';
+  if(a.sc==='payment'&&a.sent==='yes') t+='Просим приостановить или отозвать платёж от [дата] на сумму [сумма] получателю [реквизиты получателя]. Платёж совершён по поддельной просьбе.\n';
+  else if(a.sc==='account') t+='Подозреваем неправомерный доступ к интернет-банку. Просим заблокировать доступ, проверить операции за последние [N] дней и выпустить новые средства входа.\n';
+  else t+='Возможна компрометация платёжных данных. Просим усилить контроль операций по счёту и сообщить о подозрительных списаниях.\n';
+  t+='\nКонтакт ответственного: [ФИО, телефон]';
+  return t;
+}
+function draftStaff(a){
+  var line={
+    ransom:'Не включайте заражённые компьютеры, не открывайте подозрительные файлы.',
+    breach:'Не пересылайте затронутые данные и не обсуждайте инцидент вне компании.',
+    account:'Не переходите по ссылкам из подозрительных писем и сообщений.',
+    payment:'Любые платёжные просьбы и смену реквизитов подтверждайте вторым каналом (звонок по известному номеру).'
+  }[a.sc];
+  return 'Коллеги, в компании выявлен инцидент информационной безопасности. Сейчас идёт разбор.\n\n'+line+'\nНе обсуждайте случившееся в открытых чатах и соцсетях.\nО любой странной активности и обращениях извне сообщайте координатору: [ФИО, телефон].\n\nО ходе работ сообщим дополнительно.';
+}
+
+/* ---------- состояние и отрисовка ---------- */
+var state={sc:'breach',a:null,done:{},log:[]};
+function initAnswers(sc){
+  var d=JSON.parse(JSON.stringify(DEFAULTS[sc]));
+  d.sc=sc;
+  d.when=state.a&&state.a.when?state.a.when:localISO(new Date(Date.now()-2*36e5));
+  return d;
+}
+state.a=initAnswers('breach');
+
+var elSc=document.getElementById('scenarios');
+var elForm=document.getElementById('form');
+var elRes=document.getElementById('result');
+
+function renderScenarios(){
+  elSc.innerHTML=Object.keys(SC).map(function(k){
+    return '<label><input type="radio" name="sc" value="'+k+'"'+(state.sc===k?' checked':'')+'><span class="card"><b>'+SC[k].t+'</b><span>'+SC[k].d+'</span></span></label>';
+  }).join('');
+}
+function renderForm(){
+  var qs=COMMON.concat(SPEC[state.sc]);
+  elForm.innerHTML=qs.map(function(q){
+    var id='q-'+q.id;
+    if(q.type==='datetime') return '<div class="field"><label for="'+id+'">'+q.label+'</label><input type="datetime-local" id="'+id+'" data-q="'+q.id+'" value="'+esc(state.a.when)+'"></div>';
+    return '<div class="field"><label for="'+id+'">'+q.label+'</label><select id="'+id+'" data-q="'+q.id+'">'+q.opts.map(function(o){return '<option value="'+o[0]+'"'+(state.a[q.id]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>';
+  }).join('');
+}
+function Tms(){var t=new Date(state.a.when).getTime();return isNaN(t)?Date.now():t}
+
+function ringSvg(frac){
+  var r=54,c=2*Math.PI*r,off=c*(1-Math.min(1,Math.max(0,frac)));
+  return '<svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="Прошло '+Math.round(frac*100)+'% от 24 часов"><circle cx="66" cy="66" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="66" cy="66" r="'+r+'" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="butt" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 66 66)"/></svg>';
+}
+function dur(ms){var m=Math.floor(Math.abs(ms)/6e4),h=Math.floor(m/60);return h+' ч '+pad(m%60)+' мин'}
+function deadlinePill(ms){return ms>=0?'<span class="pill ok">осталось '+dur(ms)+'</span>':'<span class="pill bad">просрочено на '+dur(ms)+'</span>'}
+
+function renderSummary(){
+  var box=document.getElementById('sumBox');if(!box)return;
+  var T=Tms(),now=Date.now(),el=now-T,plan=buildPlan(state.a);
+  var done=plan.steps.filter(function(s){return state.done[s.id]}).length;
+  var html='<div class="ring">'+ringSvg(el/864e5)+'<div class="c"><b>'+Math.max(0,Math.floor(el/36e5))+' ч</b><span>из 24</span></div></div><div class="dl">';
+  html+='<div class="it"><span class="lab">Выявлено</span><span class="mono">'+fmtFull(new Date(T))+'</span></div>';
+  html+='<div class="it"><span class="lab">Окно 24 часа закрывается</span><span class="mono">'+fmt(new Date(T+864e5))+'</span>'+deadlinePill(T+864e5-now)+'</div>';
+  if(plan.pdFlag){
+    html+='<div class="it"><span class="lab">Первичное уведомление Роскомнадзору'+(state.a.pd==='unknown'?' (условно)':'')+'</span><span class="mono">до '+fmt(new Date(T+864e5))+'</span>'+deadlinePill(T+864e5-now)+'</div>';
+    html+='<div class="it"><span class="lab">Результаты расследования'+(state.a.pd==='unknown'?' (условно)':'')+'</span><span class="mono">до '+fmt(new Date(T+72*36e5))+'</span>'+deadlinePill(T+72*36e5-now)+'</div>';
+  }
+  html+='<div><div class="row" style="justify-content:space-between"><span class="lab">Выполнено шагов</span><span class="mono">'+done+' из '+plan.steps.length+'</span></div><div class="progress"><i style="width:'+(plan.steps.length?done*100/plan.steps.length:0)+'%"></i></div></div></div>';
+  box.innerHTML=html;
+}
+
+function planText(plan,notes){
+  var T=Tms(),t='ПЛАН НА ПЕРВЫЕ 24 ЧАСА\nСценарий: '+SC[state.sc].t+'\nВыявлено: '+fmtFull(new Date(T))+'\n\n';
+  PHASES.forEach(function(ph,i){
+    var st=plan.steps.filter(function(s){return s.p===i});
+    if(!st.length)return;
+    t+=ph[0].toUpperCase()+' ('+ph[1]+')\n';
+    st.forEach(function(s){t+=(state.done[s.id]?'[x] ':'[ ] ')+s.text+' ('+s.role+')\n'});
+    t+='\n';
+  });
+  t+='КОГО УВЕДОМИТЬ\n';
+  notes.forEach(function(n){t+='- '+n.who+': '+n.when+'. '+n.why+'\n'});
+  if(state.log.length){t+='\nЖУРНАЛ\n';state.log.forEach(function(l){t+=l.time+'  '+l.text+'\n'})}
+  return t;
+}
+
+function render(){
+  var a=state.a,T=Tms(),plan=buildPlan(a),notes=notifyList(a,T);
+  var h='<div class="stack">';
+  h+='<div><div class="sec-title"><h2>3. План на 24 часа</h2><span class="hint">Отмечайте выполненные шаги: время попадёт в журнал.</span></div><div class="summary" id="sumBox"></div></div>';
+  h+='<div>';
+  PHASES.forEach(function(ph,i){
+    var st=plan.steps.filter(function(s){return s.p===i});
+    if(!st.length)return;
+    h+='<div class="phase"><h3>'+ph[0]+'<small>'+ph[1]+'</small></h3>';
+    st.forEach(function(s){
+      h+='<div class="step'+(state.done[s.id]?' done':'')+'"><input type="checkbox" id="st-'+s.id+'" data-step="'+s.id+'"'+(state.done[s.id]?' checked':'')+'><label class="t" for="st-'+s.id+'">'+esc(s.text)+'</label><span class="role">'+s.role+'</span></div>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div><div class="sec-title"><h2>Кого уведомить</h2></div><div class="tblwrap"><table><thead><tr><th>Кому</th><th>Когда</th><th>Зачем</th></tr></thead><tbody>'+notes.map(function(n){return '<tr><td><b>'+n.who+'</b></td><td>'+esc(n.when)+'</td><td>'+esc(n.why)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  h+='<div><div class="sec-title"><h2>Черновики сообщений</h2><span class="hint">Подставьте данные в квадратных скобках.</span></div>';
+  var drafts=[];
+  if(plan.pdFlag) drafts.push(['rkn','Уведомление в Роскомнадзор (первичное)',draftRkn(a,T)]);
+  if(notes.some(function(n){return n.who==='Банк'})) drafts.push(['bank','Сообщение в банк',draftBank(a,T)]);
+  drafts.push(['staff','Сообщение сотрудникам',draftStaff(a)]);
+  drafts.forEach(function(d,i){
+    h+='<details'+(i===0?' open':'')+'><summary>'+d[1]+'</summary><div class="draft"><textarea readonly id="dr-'+d[0]+'" aria-label="'+d[1]+'">'+esc(d[2])+'</textarea><div class="row"><button class="btn primary" type="button" data-copy="dr-'+d[0]+'">Скопировать</button></div></div></details>';
+  });
+  h+='</div>';
+  if(plan.pdFlag){
+    h+='<div><div class="sec-title"><h2>Как подать уведомление в Роскомнадзор</h2></div><details><summary>Порядок подачи по шагам</summary><div class="draft"><ol class="how"><li>Откройте форму на Портале персональных данных Роскомнадзора (pd.rkn.gov.ru) и войдите через подтверждённую учётную запись Госуслуг. Если подаёте за организацию, учётная запись должна быть привязана к ней.</li><li>Заполните и отправьте первичное уведомление. На указанную почту придёт письмо с датой и временем регистрации, номером и ключом уведомления. Сохраните их.</li><li>Для уведомления по итогам расследования (до 72 часов) откройте ту же форму и введите номер и ключ первичного уведомления.</li><li>Если Роскомнадзор запросит уточнение, ответьте на него в срок. Проверьте срок и порядок ответа по действующей редакции приказа Роскомнадзора № 187 и содержанию запроса.</li></ol></div></details></div>';
+  }
+  h+='<div><div class="sec-title"><h2>Журнал действий</h2></div><div class="tblwrap" style="padding:14px 16px"><ul class="log" id="logBox"></ul></div></div>';
+  h+='<div><div class="sec-title"><h2>План целиком</h2></div><details><summary>Текст плана для копирования</summary><div class="draft"><textarea readonly id="dr-all" aria-label="Текст плана">'+esc(planText(plan,notes))+'</textarea><div class="row"><button class="btn primary" type="button" data-copy="dr-all">Скопировать план</button></div></div></details></div>';
+  h+='<p class="note">Прототип не заменяет юриста. Сроки и состав сведений для Роскомнадзора (24 и 72 часа) сверены с текстом ч. 3.1 ст. 21 закона № 152-ФЗ. Форму и порядок подачи проверьте на сайте Роскомнадзора.</p>';
+  h+='</div>';
+  elRes.innerHTML=h;
+  renderSummary();renderLog();
+}
+function renderLog(){
+  var b=document.getElementById('logBox');if(!b)return;
+  b.innerHTML=state.log.length?state.log.map(function(l){return '<li><time>'+l.time+'</time><span>'+esc(l.text)+'</span></li>'}).join(''):'<li class="muted">Пока пусто. Отметьте выполненный шаг, и запись появится здесь.</li>';
+}
+
+/* ---------- события ---------- */
+elSc.addEventListener('change',function(e){
+  if(e.target.name!=='sc')return;
+  state.sc=e.target.value;state.a=initAnswers(state.sc);state.done={};state.log=[];
+  renderForm();render();
+});
+elForm.addEventListener('change',function(e){
+  var q=e.target.getAttribute('data-q');if(!q)return;
+  if(q==='when'){
+    if(!e.target.value || !Number.isFinite(new Date(e.target.value).getTime()) || new Date(e.target.value).getTime()>Date.now()){ e.target.value=state.a.when; alert('Укажите корректное время выявления, не позднее текущего.'); return; }
+    state.a.when=e.target.value;
+  }else state.a[q]=e.target.value;
+  state.done={}; state.log=[];
+  render();
+});
+elRes.addEventListener('change',function(e){
+  var id=e.target.getAttribute('data-step');if(!id)return;
+  var plan=buildPlan(state.a),s=plan.steps.filter(function(x){return x.id===id})[0];
+  state.done[id]=e.target.checked;
+  if(s){
+    var tm=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    if(e.target.checked) state.log.push({id:id,time:tm,text:'Выполнено: '+s.text});
+    else state.log=state.log.filter(function(l){return l.id!==id});
+  }
+  render();
+});
+elRes.addEventListener('click',function(e){
+  var b=e.target.closest('[data-copy]');if(!b)return;
+  var ta=document.getElementById(b.getAttribute('data-copy'));
+  var old=b.textContent;
+  function flash(m){b.textContent=m;setTimeout(function(){b.textContent=old},1800)}
+  function fallback(){ta.focus();ta.select();flash('Выделено: нажмите Ctrl+C')}
+  try{
+    navigator.clipboard.writeText(ta.value).then(function(){flash('Скопировано')},fallback);
+  }catch(err){fallback()}
+});
+
+/* ---------- самопроверка ---------- */
+var BASE=['coord','notify_it','evidence','staff','chronology','review','fixes'];
+var TESTS=[
+  {n:'Шифровальщик, копии есть, ПДн нет',a:{sc:'ransom',pd:'no',it:'yes',ins:'no',note:'yes',spread:'several',backups:'yes',ops:'part'},r:['isolate','protect_backups','no_pay','scope','backup_check','passwords','restore','police']},
+  {n:'Шифровальщик, копий нет, ПДн затронуты, страховка',a:{sc:'ransom',pd:'yes',it:'no',ins:'yes',note:'yes',spread:'many',backups:'no',ops:'full'},r:['isolate','no_pay','scope','backup_check','passwords','police','continuity','rkn24','rkn72','fix_time','insurer']},
+  {n:'Утечка контактов более 1000 клиентов',a:{sc:'breach',pd:'yes',it:'yes',ins:'unknown',vol:'gt1000',kind:'contacts',public:'yes'},r:['stop_leak','data_scope','fix_time','rkn24','rkn72','people_notify','insurer']},
+  {n:'Утечка документов сотрудников',a:{sc:'breach',pd:'yes',it:'no',ins:'no',vol:'mid',kind:'docs',public:'no'},r:['stop_leak','data_scope','fix_time','rkn24','rkn72','people_notify']},
+  {n:'Утечка платёжных данных, масштаб неизвестен',a:{sc:'breach',pd:'yes',it:'yes',ins:'yes',vol:'unknown',kind:'pay',public:'unknown'},r:['stop_leak','data_scope','fix_time','rkn24','rkn72','people_notify','bank','insurer']},
+  {n:'Взлом рабочей почты, ПДн неизвестно',a:{sc:'account',pd:'unknown',it:'yes',ins:'no',which:'email',mfa:'no'},r:['passwords','mfa','mailbox_rules','review_activity','warn_partners','rkn24','rkn72','fix_time']},
+  {n:'Взлом интернет-банка при включённой MFA',a:{sc:'account',pd:'no',it:'yes',ins:'no',which:'bank',mfa:'yes'},r:['passwords','mfa','bank','review_activity']},
+  {n:'Взлом аккаунта соцсети компании',a:{sc:'account',pd:'no',it:'no',ins:'no',which:'social',mfa:'unknown'},r:['passwords','mfa','review_activity','warn_partners','platform_support']},
+  {n:'Мошеннический платёж: деньги уже переведены',a:{sc:'payment',pd:'no',it:'yes',ins:'yes',sent:'yes',how:'email'},r:['payment_recall','police','mailbox_check','rule_second_channel','insurer']},
+  {n:'Мошеннический платёж: ещё не проведён',a:{sc:'payment',pd:'no',it:'yes',ins:'no',sent:'no',how:'email'},r:['hold_payment','second_channel_check','mailbox_check','rule_second_channel']}
+];
+function runTests(){
+  var t0=performance.now(),totR=0,totF=0,rows='';
+  TESTS.forEach(function(t,i){
+    var plan=buildPlan(t.a),tags={};plan.steps.forEach(function(s){tags[s.tag]=1});
+    var req=BASE.concat(t.r),found=req.filter(function(x){return tags[x]}),miss=req.filter(function(x){return !tags[x]});
+    totR+=req.length;totF+=found.length;
+    var pc=Math.round(found.length*100/req.length);
+    rows+='<tr><td class="mono">'+(i+1)+'</td><td>'+esc(t.n)+'</td><td class="mono">'+found.length+' из '+req.length+'</td><td><span class="bar"><i style="width:'+pc+'%"></i></span><span class="mono">'+pc+'%</span></td><td>'+(miss.length?esc(miss.join(', ')):'<span class="muted">нет</span>')+'</td></tr>';
+  });
+  var ms=performance.now()-t0,tot=Math.round(totF*100/totR);
+  var kp='<div class="kpis"><div class="kpi"><b>'+tot+'%</b><span>обязательных шагов найдено ('+totF+' из '+totR+')</span></div><div class="kpi"><b>'+(tot>=90?'Да':'Нет')+'</b><span>цель не ниже 90% достигнута</span></div><div class="kpi"><b>'+Math.max(1,Math.round(ms))+' мс</b><span>машинная генерация 10 планов; не время работы человека</span></div></div>';
+  document.getElementById('testResult').innerHTML=kp+'<div class="tblwrap" style="margin-top:16px"><table><thead><tr><th>№</th><th>Сценарий</th><th>Шаги</th><th>Полнота</th><th>Не хватает</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+document.getElementById('runTest').addEventListener('click',runTests);
+
+/* ---------- вкладки ---------- */
+var TABS=['assistant','selftest','about'];
+function showTab(n){
+  if(TABS.indexOf(n)<0)n='assistant';
+  TABS.forEach(function(t){
+    document.getElementById('panel-'+t).hidden=(t!==n);
+    document.getElementById('tab-'+t).setAttribute('aria-selected',t===n?'true':'false');
+  });
+  if(n==='selftest'&&!document.getElementById('testResult').innerHTML)runTests();
+}
+document.querySelector('.tabs').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]');if(!b)return;
+  location.hash=b.getAttribute('data-tab');
+});
+window.addEventListener('hashchange',function(){showTab(location.hash.slice(1))});
+
+renderScenarios();renderForm();render();showTab(location.hash.slice(1));
+setInterval(renderSummary,30000);
+})();
+</script>
+
+</body></html>
