@@ -1,0 +1,91 @@
+{
+  "results": [
+    {
+      "test": "F01 default breach: stop leak and RKN",
+      "status": "PASS"
+    },
+    {
+      "test": "F02 24h and 72h across month",
+      "status": "PASS"
+    },
+    {
+      "test": "F03 checklist and journal",
+      "status": "PASS"
+    },
+    {
+      "test": "F04 undo",
+      "status": "PASS"
+    },
+    {
+      "test": "F05 no PD: no RKN",
+      "status": "PASS"
+    },
+    {
+      "test": "F06 unknown PD: conditional",
+      "status": "PASS"
+    },
+    {
+      "test": "F07 ransomware and backup",
+      "status": "PASS"
+    },
+    {
+      "test": "F08 no backup",
+      "status": "PASS"
+    },
+    {
+      "test": "F09 bank account",
+      "status": "PASS"
+    },
+    {
+      "test": "F10 sent payment",
+      "status": "PASS"
+    },
+    {
+      "test": "F11 pending payment",
+      "status": "PASS"
+    },
+    {
+      "test": "F12 change resets marks",
+      "status": "PASS"
+    },
+    {
+      "test": "F13 reject future date",
+      "status": "PASS"
+    },
+    {
+      "test": "F14 built-in ten scenarios",
+      "status": "PASS"
+    },
+    {
+      "test": "S01 no HTTP or HTTPS requests",
+      "status": "PASS"
+    },
+    {
+      "test": "S02 source: no persistent storage API",
+      "status": "PASS"
+    },
+    {
+      "test": "S03 network CSP blocks fetch",
+      "status": "PASS"
+    },
+    {
+      "test": "S04 all draft textareas read-only",
+      "status": "PASS"
+    },
+    {
+      "test": "S05 reload clears log",
+      "status": "PASS"
+    },
+    {
+      "test": "S06 no unhandled JS errors",
+      "status": "PASS"
+    },
+    {
+      "test": "F15 mobile page width",
+      "status": "PASS"
+    }
+  ],
+  "selftest": "100%\nобязательных шагов найдено (136 из 136)\nДа\nцель не ниже 90% достигнута\n1 мс\nмашинная генерация 10 планов; не время работы человека\n№\tСценарий\tШаги\tПолнота\tНе хватает\n1\tШифровальщик, копии есть, ПДн нет\t15 из 15\t\n100%\tнет\n2\tШифровальщик, копий нет, ПДн затронуты, страховка\t18 из 18\t\n100%\tнет\n3\tУтечка контактов более 1000 клиентов\t14 из 14\t\n100%\tнет\n4\tУтечка документов сотрудников\t13 из 13\t\n100%\tнет\n5\tУтечка платёжных данных, масштаб неизвестен\t15 из 15\t\n100%\tнет\n6\tВзлом рабочей почты, ПДн неизвестно\t15 из 15\t\n100%\tнет\n7\tВзлом интернет-банка при включённой MFA\t11 из 11\t\n100%\tнет\n8\tВзлом аккаунта соцсети компании\t12 из 12\t\n100%\tнет\n9\tМошеннический платёж: деньги уже переведены\t12 из 12\t\n100%\tнет\n10\tМошеннический платёж: ещё не проведён\t11 из 11\t\n100%\tнет",
+  "requests": [],
+  "errors": []
+}
